@@ -2,15 +2,15 @@
 , gnutar, libxkbcommon, libx11, libxcb, makeWrapper, openssl
 , vulkan-loader, wayland, zstd }:
 let
-  version = "1.30.2";
+  version = "1.31.0";
   sources = {
     x86_64-linux = {
       asset = "zed-linux-x86_64.tar.zst";
-      hash = "sha256-d38BDq5fu+hVg/v3jZMBbg+CSPRac0hZ71IpsID7sfE=";
+      hash = "sha256-7phFPz5aC+cANv/13gk8FijzIHpaWNu3E+LOs7sS1N8=";
     };
     aarch64-linux = {
       asset = "zed-linux-aarch64.tar.zst";
-      hash = "sha256-nuZXr9QfwYtjqPD0jufez7v38BzjLW4HXbOque7EqD8=";
+      hash = "sha256-aUu13MZ5E++nR8mTbp23CjVz0XKAUKOcvEQAVvBu1rs=";
     };
   };
   source = sources.${stdenv.hostPlatform.system} or (throw "Unsupported system: ${stdenv.hostPlatform.system}");
