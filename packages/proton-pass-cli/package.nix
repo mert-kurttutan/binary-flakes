@@ -1,14 +1,14 @@
 { lib, stdenv, fetchurl, autoPatchelfHook, makeWrapper, zstd, keyutils, libgcc }:
 let
-  version = "2.8.0";
+  version = "2.8.1";
   sources = {
     x86_64-linux = {
       asset = "pass-cli-linux-x86_64.zst";
-      hash = "sha256-5aGhCiJ98PJWi8kIJgXXt0GhnA8GTPrHBGb9ZAtQ+vs=";
+      hash = "sha256-KmSxxY0LRBnPN+J90dExrwrhi1OAdFjsGc6ehC8rDTo=";
     };
     aarch64-linux = {
       asset = "pass-cli-linux-aarch64.zst";
-      hash = "sha256-IneEjF/nar8CY8J7JHUyFtszSE0hR9HKIbkV0cThYus=";
+      hash = "sha256-rwH2Fz7FpYHpz+uOOEadz9DXOJIAk/rhMlXnwwvZ18s=";
     };
   };
   source = sources.${stdenv.hostPlatform.system} or (throw "Unsupported system: ${stdenv.hostPlatform.system}");
