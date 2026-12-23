@@ -17,8 +17,9 @@ Nix packages for prebuilt Linux binaries with automated release updates.
 
 Packages are built from upstream binary uploads.
 
-`antigravity-cli` downloads Google's official binaries directly, using the URLs
-and SHA-512 checksums published by the [official installer](https://antigravity.google/cli/install.sh).
+`antigravity-cli` repacks Google's official binaries into `.tar.zst` GitHub
+release assets, verifying the upstream SHA-512 checksums published by the
+[official installer](https://antigravity.google/cli/install.sh) before repacking.
 It provides the `agy` command on Linux x86_64 and ARM64 and has an unfree license.
 Automatic binary updates are disabled so Nix manages the installed version.
 
@@ -35,8 +36,8 @@ nix run .#antigravity-cli -- --version
 ## Automated updates
 
 The scheduled workflow checks upstream releases, updates pinned sources and
-hashes, verifies builds, and opens update pull requests. Packages other than
-Antigravity CLI publish compressed assets to `PACKAGE-vVERSION` GitHub releases.
+hashes, verifies builds, and opens update pull requests. Compressed assets are
+published to `PACKAGE-vVERSION` GitHub releases.
 
 ## Local updates
 
@@ -55,14 +56,15 @@ nu scripts/repack-release.nu obsidian --version 1.13.7
 nu scripts/update.nu --package obsidian --version 1.13.7
 ```
 
-Antigravity CLI uses Google's release manifests without repacking or publishing
-assets. Update to the current official release with:
+Antigravity CLI uses the same workflow, with Google's release manifests supplying
+the official download URLs and checksums:
 
 ```sh
 nu scripts/check-updates.nu --package antigravity-cli
-nu scripts/update.nu --package antigravity-cli
+nu scripts/repack-release.nu antigravity-cli --version 1.6.3
+nu scripts/update.nu --package antigravity-cli --version 1.6.3
 ```
 
-Both architecture manifests must match the requested version; historical versions
-cannot be selected through the latest-release manifests. Commit the updated
-`package.nix` and `sources.json` together.
+Both architecture manifests must match the requested version when repacking;
+historical versions cannot be downloaded through the latest-release manifests.
+The package pins the SHA-256 hashes of the resulting `.tar.zst` assets.

@@ -69,8 +69,15 @@ def main [
       }
       _ => {
         for item in (tar-sources $package $version) {
-          download $item.url $"($work)/($item.source)"
-          repack-tar $"($work)/($item.source)" $"($output)/($item.asset)" $"($work)/($item.arch)"
+          let raw = $"($work)/($item.source)"
+          download $item.url $raw
+          if ($item | get -o sha512) != null {
+            let actual = (^nix hash file --type sha512 --base16 $raw | str trim)
+            if $actual != $item.sha512 {
+              error make $"Upstream SHA-512 checksum mismatch for ($item.source)"
+            }
+          }
+          repack-tar $raw $"($output)/($item.asset)" $"($work)/($item.arch)"
           $hashes = ($hashes | upsert $item.asset (^nix hash file $"($output)/($item.asset)" | str trim))
         }
       }

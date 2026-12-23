@@ -38,7 +38,7 @@ jobs:
           check_output="$(nu scripts/check-updates.nu --package "$PACKAGE")"
           printf '%s\n' "$check_output" | tee -a "$GITHUB_OUTPUT"
           version="$(printf '%s\n' "$check_output" | awk -F= '$1 == "new_version" { print $2 }')"
-          if [ "$PACKAGE" = antigravity-cli ] || gh release view "$PACKAGE-v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view "$PACKAGE-v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "release_missing=false" >> "$GITHUB_OUTPUT"
           else
             echo "release_missing=true" >> "$GITHUB_OUTPUT"
@@ -50,9 +50,7 @@ jobs:
           VERSION: ${{ steps.check.outputs.new_version }}
         run: |
           set -euo pipefail
-          if [ "$PACKAGE" != antigravity-cli ]; then
-            nu scripts/repack-release.nu "$PACKAGE" --version "$VERSION"
-          fi
+          nu scripts/repack-release.nu "$PACKAGE" --version "$VERSION"
           nu scripts/update.nu --package "$PACKAGE" --version "$VERSION"
           nix-instantiate --parse packages/codex/package.nix >/dev/null
           nix-instantiate --parse packages/obsidian/package.nix >/dev/null
@@ -61,7 +59,7 @@ jobs:
           nix-instantiate --parse packages/proton-pass/package.nix >/dev/null
           nix-instantiate --parse packages/antigravity-cli/package.nix >/dev/null
       - name: Publish compressed assets
-        if: matrix.package != 'antigravity-cli' && steps.check.outcome == 'success' && (steps.check.outputs.update_needed == 'true' || steps.check.outputs.release_missing == 'true')
+        if: steps.check.outcome == 'success' && (steps.check.outputs.update_needed == 'true' || steps.check.outputs.release_missing == 'true')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PACKAGE: ${{ matrix.package }}
@@ -95,6 +93,9 @@ jobs:
           elif [ "$PACKAGE" = zed ]; then
             upload_if_missing .release-assets/zed-linux-x86_64.tar.zst
             upload_if_missing .release-assets/zed-linux-aarch64.tar.zst
+          elif [ "$PACKAGE" = antigravity-cli ]; then
+            upload_if_missing .release-assets/antigravity-cli-linux-x86_64.tar.zst
+            upload_if_missing .release-assets/antigravity-cli-linux-aarch64.tar.zst
           elif [ "$PACKAGE" = proton-pass ]; then
             upload_if_missing .release-assets/proton-pass-linux-x86_64.tar.zst
           else
@@ -134,7 +135,7 @@ jobs:
           commit-message: "chore: update ${{ matrix.package }} to ${{ steps.check.outputs.new_version }}"
           title: "Update ${{ matrix.package }} to ${{ steps.check.outputs.new_version }}"
           body: |
-            Updates the package's pinned binary sources and checksums. Antigravity CLI uses Google's official release binaries directly; other packages use this repository's compressed release assets.
+            Updates the package to use the zstd-compressed assets published in this repository's ${{ matrix.package }}-v${{ steps.check.outputs.new_version }} release.
 
             Linux x86_64 builds and flake checks passed in the release workflow.
       - name: Merge package update PR

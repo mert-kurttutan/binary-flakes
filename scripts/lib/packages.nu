@@ -53,6 +53,24 @@ export def antigravity-manifest [platform: string] {
 export def tar-sources [package: string, version: string] {
   let _input = $in
   match $package {
+    "antigravity-cli" => {
+      [
+        {arch: "x86_64", upstream: "linux_amd64"}
+        {arch: "aarch64", upstream: "linux_arm64"}
+      ] | each {|platform|
+        let release = antigravity-manifest $platform.upstream
+        if $release.version != $version {
+          error make $"Antigravity ($platform.arch) manifest version ($release.version) does not match requested version ($version)"
+        }
+        {
+          arch: $platform.arch
+          source: $"antigravity-cli-linux-($platform.arch).tar.gz"
+          asset: $"antigravity-cli-linux-($platform.arch).tar.zst"
+          url: $release.url
+          sha512: $release.sha512
+        }
+      }
+    }
     "zed" => {
       mut sources = []
       for arch in [x86_64 aarch64] {
