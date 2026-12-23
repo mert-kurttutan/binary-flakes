@@ -3,15 +3,15 @@
 , libxkbcommon, libX11, libXcomposite, libXdamage, libXext, libXfixes
 , libXrandr }:
 let
-  version = "1.14.4";
+  version = "1.16.2";
   sources = {
     x86_64-linux = {
       asset = "obsidian-linux-x86_64.tar.zst";
-      hash = "sha256-vhRDsHGpvJj527MacSrigjGacP+8WQ612Wx4HV5RKk8=";
+      hash = "sha256-nMEQRS/1eana85wu4+pMIuSX+KTAeo0W1w/tStKSgrY=";
     };
     aarch64-linux = {
       asset = "obsidian-linux-aarch64.tar.zst";
-      hash = "sha256-0PJj5tBIJPWHWDB8D42PPSKX+YCH8xl5tWIcEgIfjYU=";
+      hash = "sha256-5o7LczbOPe7vjqFiFIMUX5Q5Hi2GYx3gtOsWY+0zfIk=";
     };
   };
   source = sources.${stdenv.hostPlatform.system} or (throw "Unsupported system: ${stdenv.hostPlatform.system}");

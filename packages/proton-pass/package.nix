@@ -3,10 +3,10 @@
 , libdrm, libxkbcommon, libX11, libXcomposite, libXdamage, libXext
 , libXfixes, libXrandr, mesa, nss, pango }:
 let
-  version = "1.42.0";
+  version = "1.46.0";
   src = fetchurl {
     url = "https://github.com/mert-kurttutan/binary-flakes/releases/download/proton-pass-v${version}/proton-pass-linux-x86_64.tar.zst";
-    hash = "sha256-K6xxtVJg/WT7msrzlyJgOZq0YMEOHJP3mtl1Eww0Xgw=";
+    hash = "sha256-0rTtefBTDdR3gKPRHfc9VykDW6RfWmT2rrSmf9cj670=";
   };
 in
 assert stdenv.hostPlatform.system == "x86_64-linux" || throw "Proton Pass Desktop is only packaged for x86_64-linux";

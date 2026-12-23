@@ -8,11 +8,11 @@ Nix packages for prebuilt Linux binaries with automated release updates.
 | Package | Version | Supported systems |
 | --- | --- | --- |
 | `antigravity-cli` | `1.6.3` | `x86_64-linux`, `aarch64-linux` |
-| `codex` | `0.162.0` | `x86_64-linux` |
-| `obsidian` | `1.14.4` | `x86_64-linux`, `aarch64-linux` |
-| `zed` | `1.23.2` | `x86_64-linux`, `aarch64-linux` |
-| `proton-pass-cli` | `2.4.2` | `x86_64-linux`, `aarch64-linux` |
-| `proton-pass` | `1.42.0` | `x86_64-linux` |
+| `codex` | `0.180.0` | `x86_64-linux` |
+| `obsidian` | `1.16.2` | `x86_64-linux`, `aarch64-linux` |
+| `zed` | `1.33.0` | `x86_64-linux`, `aarch64-linux` |
+| `proton-pass-cli` | `2.8.2` | `x86_64-linux`, `aarch64-linux` |
+| `proton-pass` | `1.46.0` | `x86_64-linux` |
 <!-- END PACKAGE TABLE -->
 
 Packages are built from upstream binary uploads.
