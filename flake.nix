@@ -10,6 +10,7 @@
     let
       supportedSystems = [ "x86_64-linux" "aarch64-linux" ];
       overlay = final: prev: {
+        antigravity-cli = final.callPackage ./packages/antigravity-cli/package.nix { };
         obsidian = final.callPackage ./packages/obsidian/package.nix { };
         zed = final.callPackage ./packages/zed/package.nix { };
         proton-pass-cli = final.callPackage ./packages/proton-pass-cli/package.nix { };
@@ -27,6 +28,7 @@
         };
       in {
         packages = {
+          antigravity-cli = pkgs.antigravity-cli;
           default = if system == "x86_64-linux" then pkgs.codex else pkgs.obsidian;
           obsidian = pkgs.obsidian;
           zed = pkgs.zed;
@@ -37,6 +39,7 @@
         };
 
         apps = {
+          antigravity-cli = { type = "app"; program = "${pkgs.antigravity-cli}/bin/agy"; };
           default = if system == "x86_64-linux" then
             { type = "app"; program = "${pkgs.codex}/bin/codex"; }
           else

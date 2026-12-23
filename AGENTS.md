@@ -1,5 +1,10 @@
 # Update instructions
 
+For `antigravity-cli`, run `nu scripts/update.nu --package antigravity-cli`.
+It pins Google's official binary URLs and SHA-512 checksums in
+`packages/antigravity-cli/sources.json`; no repack or release asset manifest is
+needed. Both architecture manifests must report the selected version.
+
 For `zed` and `proton-pass-cli`, use the same repack-and-update commands as the
 README example, replacing the package name and version:
 
