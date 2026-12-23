@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [codex, obsidian, zed, proton-pass-cli, proton-pass]
+        package: [codex, obsidian, zed, proton-pass-cli, proton-pass, antigravity-cli]
     concurrency:
       group: release-${{ matrix.package }}
       cancel-in-progress: false
@@ -38,27 +38,30 @@ jobs:
           check_output="$(nu scripts/check-updates.nu --package "$PACKAGE")"
           printf '%s\n' "$check_output" | tee -a "$GITHUB_OUTPUT"
           version="$(printf '%s\n' "$check_output" | awk -F= '$1 == "new_version" { print $2 }')"
-          if gh release view "$PACKAGE-v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if [ "$PACKAGE" = antigravity-cli ] || gh release view "$PACKAGE-v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "release_missing=false" >> "$GITHUB_OUTPUT"
           else
             echo "release_missing=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Download and compress release assets
+      - name: Update package sources
         if: steps.check.outcome == 'success' && (steps.check.outputs.update_needed == 'true' || steps.check.outputs.release_missing == 'true')
         env:
           PACKAGE: ${{ matrix.package }}
           VERSION: ${{ steps.check.outputs.new_version }}
         run: |
           set -euo pipefail
-          nu scripts/repack-release.nu "$PACKAGE" --version "$VERSION"
+          if [ "$PACKAGE" != antigravity-cli ]; then
+            nu scripts/repack-release.nu "$PACKAGE" --version "$VERSION"
+          fi
           nu scripts/update.nu --package "$PACKAGE" --version "$VERSION"
           nix-instantiate --parse packages/codex/package.nix >/dev/null
           nix-instantiate --parse packages/obsidian/package.nix >/dev/null
           nix-instantiate --parse packages/zed/package.nix >/dev/null
           nix-instantiate --parse packages/proton-pass-cli/package.nix >/dev/null
           nix-instantiate --parse packages/proton-pass/package.nix >/dev/null
+          nix-instantiate --parse packages/antigravity-cli/package.nix >/dev/null
       - name: Publish compressed assets
-        if: steps.check.outcome == 'success' && (steps.check.outputs.update_needed == 'true' || steps.check.outputs.release_missing == 'true')
+        if: matrix.package != 'antigravity-cli' && steps.check.outcome == 'success' && (steps.check.outputs.update_needed == 'true' || steps.check.outputs.release_missing == 'true')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PACKAGE: ${{ matrix.package }}
@@ -113,6 +116,10 @@ jobs:
             nix build .#zed --no-link
           elif [ "$PACKAGE" = proton-pass ]; then
             nix build .#proton-pass --no-link
+          elif [ "$PACKAGE" = antigravity-cli ]; then
+            native="$(nix build .#antigravity-cli --no-link --print-out-paths)"
+            "$native/bin/agy" --version
+            "$native/bin/agy" --help
           else
             nix build .#proton-pass-cli --no-link
           fi
@@ -127,7 +134,7 @@ jobs:
           commit-message: "chore: update ${{ matrix.package }} to ${{ steps.check.outputs.new_version }}"
           title: "Update ${{ matrix.package }} to ${{ steps.check.outputs.new_version }}"
           body: |
-            Updates the package to use the zstd-compressed assets published in this repository's ${{ matrix.package }}-v${{ steps.check.outputs.new_version }} release.
+            Updates the package's pinned binary sources and checksums. Antigravity CLI uses Google's official release binaries directly; other packages use this repository's compressed release assets.
 
             Linux x86_64 builds and flake checks passed in the release workflow.
       - name: Merge package update PR

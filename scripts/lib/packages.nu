@@ -3,6 +3,7 @@ use common.nu [require-command]
 
 export def package-config [package: string] {
   let config = {
+    antigravity-cli: {file: "packages/antigravity-cli/package.nix", repository: "", prefix: ""}
     codex: {file: "packages/codex/package.nix", repository: "openai/codex", prefix: "rust-v"}
     obsidian: {file: "packages/obsidian/package.nix", repository: "obsidianmd/obsidian-releases", prefix: "v"}
     zed: {file: "packages/zed/package.nix", repository: "zed-industries/zed", prefix: "v"}
@@ -17,6 +18,7 @@ export def target-version [package: string, override: string = ""] {
   if $override != "" { return $override }
   let config = package-config $package
   match $package {
+    "antigravity-cli" => { (antigravity-manifest linux_amd64).version }
     "obsidian" => {
       latest-manifest-version "https://raw.githubusercontent.com/obsidianmd/obsidian-releases/master/desktop-releases.json" latestVersion
     }
@@ -31,6 +33,21 @@ export def target-version [package: string, override: string = ""] {
       latest-tag $config.repository $config.prefix
     }
   }
+}
+
+# This is the same release service used by https://antigravity.google/cli/install.sh.
+export def antigravity-manifest [platform: string] {
+  require-command curl
+  let response = (^curl --fail --location --retry 3 --show-error --silent $"https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/($platform).json" | complete)
+  if $response.exit_code != 0 { error make ($response.stderr | str trim) }
+  let manifest = ($response.stdout | from json)
+  if not ($manifest.version =~ '^\d+\.\d+\.\d+$') or not ($manifest.sha512 =~ '^[0-9a-f]{128}$') {
+    error make "Invalid Antigravity release version or SHA-512 checksum"
+  }
+  if not ($manifest.url | str starts-with "https://storage.googleapis.com/antigravity-public/antigravity-cli/") {
+    error make "Antigravity release URL is not on Google's official storage bucket"
+  }
+  $manifest
 }
 
 export def tar-sources [package: string, version: string] {

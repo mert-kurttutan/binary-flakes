@@ -31,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           nix flake check
-          nix build .#obsidian .#zed .#proton-pass-cli --no-link
+          nix build .#obsidian .#zed .#proton-pass-cli .#antigravity-cli --no-link
           if [ "$RUNNER_ARCH" = X64 ]; then
             nix build .#codex .#proton-pass --no-link
           fi
@@ -41,3 +41,9 @@ jobs:
           set -euo pipefail
           native="$(nix build .#codex --no-link --print-out-paths)"
           "$native/bin/codex" --version
+      - name: Smoke test Antigravity CLI
+        run: |
+          set -euo pipefail
+          native="$(nix build .#antigravity-cli --no-link --print-out-paths)"
+          "$native/bin/agy" --version
+          "$native/bin/agy" --help
