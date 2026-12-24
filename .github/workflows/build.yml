@@ -33,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           nix flake check
-          nix build .#zcode .#chatgpt .#antigravity-desktop .#obsidian .#zed .#proton-pass-cli .#antigravity-cli --no-link
+          nix build .#kimi-code .#zcode .#chatgpt .#antigravity-desktop .#obsidian .#zed .#proton-pass-cli .#antigravity-cli --no-link
           if [ "$RUNNER_ARCH" = X64 ]; then
             nix build .#codex .#proton-pass --no-link
           fi
@@ -63,3 +63,10 @@ jobs:
           "$native/bin/zcode" --help
           "$native/bin/zcode" doctor --json
           nix shell nixpkgs#python3 -c python scripts/tests/zcode-tui.py "$native/bin/zcode"
+      - name: Smoke test Kimi CLI
+        run: |
+          set -euo pipefail
+          native="$(nix build .#kimi-code --no-link --print-out-paths)"
+          "$native/bin/kimi" --version
+          "$native/bin/kimi" --help
+          nix shell nixpkgs#python3 -c python scripts/tests/kimi-tui.py "$native/bin/kimi"

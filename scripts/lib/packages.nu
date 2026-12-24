@@ -3,6 +3,7 @@ use common.nu [require-command]
 
 export def package-config [package: string] {
   let config = {
+    kimi-code: {file: "packages/kimi-code/package.nix", repository: "MoonshotAI/kimi-code", prefix: "@moonshot-ai/kimi-code@"}
     zcode: {file: "packages/zcode/package.nix", repository: "", prefix: ""}
     chatgpt: {file: "packages/chatgpt/package.nix", repository: "", prefix: ""}
     antigravity-desktop: {file: "packages/antigravity-desktop/package.nix", repository: "", prefix: ""}
@@ -21,6 +22,13 @@ export def target-version [package: string, override: string = ""] {
   if $override != "" { return $override }
   let config = package-config $package
   match $package {
+    "kimi-code" => {
+      let response = http get --raw "https://code.kimi.ai/kimi-code/latest"
+      let version = if (($response | describe) == "binary") { $response | decode utf-8 } else { $response }
+      let stable = $version | str trim
+      if not ($stable =~ '^\d+\.\d+\.\d+$') { error make "Invalid stable Kimi version" }
+      $stable
+    }
     "zcode" => { (zcode-release).version }
     "chatgpt" => { (chatgpt-release amd64).version }
     "antigravity-desktop" => { (desktop-antigravity-release x64).version }
@@ -189,4 +197,20 @@ export def desktop-antigravity-release [arch: string] {
 # Source updates are explicit: advance the revision and release version together.
 export def zcode-release [] {
   open scripts/zcode/source.json
+}
+
+# Stable CLI tags share a repository with desktop and canary releases.
+export def kimi-sources [version: string] {
+  if not ($version =~ '^\d+\.\d+\.\d+$') { error make "Invalid stable Kimi CLI version" }
+  let base = $"https://github.com/MoonshotAI/kimi-code/releases/download/%40moonshot-ai/kimi-code%40($version)"
+  let manifest = http get --raw $"($base)/manifest.json"
+  let json = if (($manifest | describe) == "binary") { $manifest | decode utf-8 } else { $manifest }
+  let release = $json | from json
+  if $release.version != $version { error make "Kimi manifest version mismatch" }
+  [{arch: "x86_64", platform: "linux-x64"} {arch: "aarch64", platform: "linux-arm64"}] | each {|target|
+    let entry = ($release.platforms | get $target.platform).compressed
+    let expected = $"kimi-code-($target.platform).zst"
+    if $entry.filename != $expected or not ($entry.checksum =~ '^[0-9a-f]{64}$') { error make "Invalid Kimi release filename/checksum" }
+    {arch: $target.arch, asset: $"kimi-code-linux-($target.arch).zst", url: $"($base)/($entry.filename)", sha256: $entry.checksum}
+  }
 }
