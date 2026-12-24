@@ -142,11 +142,6 @@ export def binary-sources [package: string, version: string] {
 export def deb-sources [package: string, version: string] {
   let _input = $in
   match $package {
-    "zcode" => {
-      [{arch: "x86_64", upstream: "x64"} {arch: "aarch64", upstream: "arm64"}] | each {|platform|
-        {arch: $platform.arch, source: $"zcode-($platform.arch).deb", asset: $"zcode-linux-($platform.arch).tar.zst", url: $"https://cdn-zcode.z.ai/zcode/electron/releases/($version)/linux-($platform.upstream)/ZCode-($version)-linux-($platform.upstream).deb"}
-      }
-    }
     "chatgpt" => {
       [{arch: "x86_64", upstream: "amd64"} {arch: "aarch64", upstream: "arm64"}] | each {|platform|
         let release = chatgpt-release $platform.upstream
@@ -191,9 +186,7 @@ export def desktop-antigravity-release [arch: string] {
   {version: $release.version, url: $url}
 }
 
-# The bundle version tracks the official desktop distribution, not the nested CLI.
+# Source updates are explicit: advance the revision and release version together.
 export def zcode-release [] {
-  let page = http get --raw "https://zcode.z.ai/en/docs/install"
-  let pattern = 'https://cdn-zcode\.z\.ai/zcode/electron/releases/(?<version>[0-9]+\.[0-9]+\.[0-9]+)/linux-x64/ZCode-[0-9.]+-linux-x64\.deb'
-  $page | parse --regex $pattern | first
+  open scripts/zcode/source.json
 }

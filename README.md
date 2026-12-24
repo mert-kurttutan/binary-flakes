@@ -7,7 +7,7 @@ Nix packages for prebuilt Linux binaries with automated release updates.
 <!-- BEGIN PACKAGE TABLE -->
 | Package | Version | Supported systems |
 | --- | --- | --- |
-| `zcode` | `4.2.1` | `x86_64-linux`, `aarch64-linux` |
+| `zcode` | `0.18.4-source.1` | `x86_64-linux`, `aarch64-linux` |
 | `antigravity-desktop` | `2.43.1` | `x86_64-linux`, `aarch64-linux` |
 | `chatgpt` | `26.1218.51550` | `x86_64-linux`, `aarch64-linux` |
 | `antigravity-cli` | `1.6.4` | `x86_64-linux`, `aarch64-linux` |
@@ -93,30 +93,36 @@ versions are not resolved by these desktop update scripts.
 
 ## Z.ai CLI
 
-`zcode` exposes the terminal agent bundled in Z.ai's official Linux Debian
-packages. The package version follows the desktop distribution (`4.2.1`);
-the bundled CLI reports its own version (`0.18.4`). Repacking keeps the entire
-`resources/glm` directory, provider configuration, and Debian copyright notices.
-The desktop application is not installed. A Nix-managed Node.js 24 runs the CLI.
+`zcode` is built from pinned Z.ai source and distributed as prebuilt `.tar.zst`
+assets for Linux x86_64 and ARM64. Nix downloads and unpacks those assets and
+supplies Node.js 24; it does not compile ZCode on the user's machine.
+The old desktop-derived `4.2.1` package omitted `@zcode/tui` and cannot run the
+interactive terminal UI. Source releases use a separate version such as
+`0.18.4-source.1` to avoid replacing existing assets.
 
 ```sh
-nix run .#zcode -- --version
 nix run .#zcode -- login zai
 nix run .#zcode
 ```
 
 Cloud login requires your own Z.ai account or configured provider credentials.
-Optional browser and desktop automation features need their own supporting
-applications and are not verified by the CLI smoke tests.
+Optional browser, office, and desktop automation need additional applications;
+those integrations are not covered by the terminal startup check.
 
-Updates use the existing workflow:
+The source commit, CLI version, Node.js and pnpm versions are recorded in
+`scripts/zcode/source.json`. Source updates are manual: advance the pin and
+release version together. CI installs dependencies with the upstream frozen
+lockfile, runs its CLI/TUI build, and collects upstream's TUI runtime assets,
+provider configuration, plugins, and license notices. The package version
+includes our source-release suffix; `zcode --version` reports the upstream CLI
+version.
 
 ```sh
-nu scripts/check-updates.nu --package zcode
-nu scripts/repack-release.nu zcode --version 4.2.1
-nu scripts/update.nu --package zcode --version 4.2.1
+nu scripts/repack-release.nu zcode --version 0.18.4-source.1
+nu scripts/update.nu --package zcode --version 0.18.4-source.1
 ```
 
-Sources come from the versioned CDN links on the official
-[installation page](https://zcode.z.ai/en/docs/install), rather than GitHub's
-older desktop releases.
+Building release assets requires Node.js 24.14.0, Corepack/pnpm 10.33.2, Git,
+GNU tar, zstd, and Nix. `scripts/build-zcode.sh OUTPUT SOURCE_CHECKOUT` can reuse
+a checkout and its installed dependencies at the pinned revision. A real PTY startup check
+(`scripts/tests/zcode-tui.py`) must pass before publishing and on both CI runners.

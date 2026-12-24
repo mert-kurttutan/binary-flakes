@@ -43,6 +43,11 @@ jobs:
           else
             echo "release_missing=true" >> "$GITHUB_OUTPUT"
           fi
+      - name: Install ZCode source build toolchain
+        if: matrix.package == 'zcode' && (steps.check.outputs.update_needed == 'true' || steps.check.outputs.release_missing == 'true')
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.14.0'
       - name: Update package sources
         if: steps.check.outcome == 'success' && (steps.check.outputs.update_needed == 'true' || steps.check.outputs.release_missing == 'true')
         env:
@@ -61,6 +66,12 @@ jobs:
           nix-instantiate --parse packages/proton-pass-cli/package.nix >/dev/null
           nix-instantiate --parse packages/proton-pass/package.nix >/dev/null
           nix-instantiate --parse packages/antigravity-cli/package.nix >/dev/null
+      - name: Verify ZCode TUI before publishing
+        if: matrix.package == 'zcode' && (steps.check.outputs.update_needed == 'true' || steps.check.outputs.release_missing == 'true')
+        run: |
+          set -euo pipefail
+          native="$(nix build --impure --no-link --print-out-paths --expr 'let f = builtins.getFlake (toString ./.); in f.packages.x86_64-linux.zcode.overrideAttrs (_: { src = ./.release-assets/zcode-linux-x86_64.tar.zst; })')"
+          nix shell nixpkgs#python3 -c python scripts/tests/zcode-tui.py "$native/bin/zcode"
       - name: Publish compressed assets
         if: steps.check.outcome == 'success' && (steps.check.outputs.update_needed == 'true' || steps.check.outputs.release_missing == 'true')
         env:
