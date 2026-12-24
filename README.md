@@ -7,6 +7,7 @@ Nix packages for prebuilt Linux binaries with automated release updates.
 <!-- BEGIN PACKAGE TABLE -->
 | Package | Version | Supported systems |
 | --- | --- | --- |
+| `zcode` | `4.2.1` | `x86_64-linux`, `aarch64-linux` |
 | `antigravity-desktop` | `2.43.1` | `x86_64-linux`, `aarch64-linux` |
 | `chatgpt` | `26.1218.51550` | `x86_64-linux`, `aarch64-linux` |
 | `antigravity-cli` | `1.6.4` | `x86_64-linux`, `aarch64-linux` |
@@ -89,3 +90,33 @@ Use `repack-release.nu PACKAGE --version VERSION` followed by
 `update.nu --package PACKAGE --version VERSION` as above. Both architectures
 must match the requested version in the current upstream metadata; historical
 versions are not resolved by these desktop update scripts.
+
+## Z.ai CLI
+
+`zcode` exposes the terminal agent bundled in Z.ai's official Linux Debian
+packages. The package version follows the desktop distribution (`4.2.1`);
+the bundled CLI reports its own version (`0.18.4`). Repacking keeps the entire
+`resources/glm` directory, provider configuration, and Debian copyright notices.
+The desktop application is not installed. A Nix-managed Node.js 24 runs the CLI.
+
+```sh
+nix run .#zcode -- --version
+nix run .#zcode -- login zai
+nix run .#zcode
+```
+
+Cloud login requires your own Z.ai account or configured provider credentials.
+Optional browser and desktop automation features need their own supporting
+applications and are not verified by the CLI smoke tests.
+
+Updates use the existing workflow:
+
+```sh
+nu scripts/check-updates.nu --package zcode
+nu scripts/repack-release.nu zcode --version 4.2.1
+nu scripts/update.nu --package zcode --version 4.2.1
+```
+
+Sources come from the versioned CDN links on the official
+[installation page](https://zcode.z.ai/en/docs/install), rather than GitHub's
+older desktop releases.

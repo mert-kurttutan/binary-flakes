@@ -31,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           nix flake check
-          nix build .#chatgpt .#antigravity-desktop .#obsidian .#zed .#proton-pass-cli .#antigravity-cli --no-link
+          nix build .#zcode .#chatgpt .#antigravity-desktop .#obsidian .#zed .#proton-pass-cli .#antigravity-cli --no-link
           if [ "$RUNNER_ARCH" = X64 ]; then
             nix build .#codex .#proton-pass --no-link
           fi
@@ -53,3 +53,10 @@ jobs:
           native="$(nix build .#antigravity-desktop --no-link --print-out-paths)"
           ELECTRON_RUN_AS_NODE=1 "$native/bin/antigravity-desktop" -p process.versions.electron
           test -f "$native/share/applications/antigravity-desktop.desktop"
+      - name: Smoke test ZCode CLI
+        run: |
+          set -euo pipefail
+          native="$(nix build .#zcode --no-link --print-out-paths)"
+          "$native/bin/zcode" --version
+          "$native/bin/zcode" --help
+          "$native/bin/zcode" doctor --json

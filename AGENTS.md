@@ -42,3 +42,9 @@ Both architectures must match the requested version in current upstream metadata
 ChatGPT uses OpenAI's Debian index and verifies the published SHA-256 checksum;
 Antigravity Desktop uses the standalone App archives linked by Google's download
 page. The desktop package is separate from Antigravity CLI and Antigravity IDE.
+
+`zcode` tracks the official desktop distribution version while exposing only its
+bundled CLI. Repack the official `.deb` files for both architectures and preserve
+the full CLI resources, provider configuration, and copyright notices together.
+Use `zcode --version`, `zcode --help`, and `zcode doctor --json` for smoke checks;
+these do not authenticate or make a model request.
