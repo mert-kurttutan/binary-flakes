@@ -31,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           nix flake check
-          nix build .#obsidian .#zed .#proton-pass-cli .#antigravity-cli --no-link
+          nix build .#chatgpt .#antigravity-desktop .#obsidian .#zed .#proton-pass-cli .#antigravity-cli --no-link
           if [ "$RUNNER_ARCH" = X64 ]; then
             nix build .#codex .#proton-pass --no-link
           fi
@@ -47,3 +47,9 @@ jobs:
           native="$(nix build .#antigravity-cli --no-link --print-out-paths)"
           "$native/bin/agy" --version
           "$native/bin/agy" --help
+      - name: Smoke test Antigravity desktop runtime
+        run: |
+          set -euo pipefail
+          native="$(nix build .#antigravity-desktop --no-link --print-out-paths)"
+          ELECTRON_RUN_AS_NODE=1 "$native/bin/antigravity-desktop" -p process.versions.electron
+          test -f "$native/share/applications/antigravity-desktop.desktop"

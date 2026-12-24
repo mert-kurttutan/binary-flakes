@@ -28,9 +28,9 @@ def main [
   }
   mut content = replace-version (open --raw $file) $target
   match $package {
-    "antigravity-cli" => {
+    "antigravity-cli" | "antigravity-desktop" | "chatgpt" => {
       for arch in [x86_64 aarch64] {
-        $content = replace-map-hash $content sources $"($arch)-linux" ($manifest.hashes | get $"antigravity-cli-linux-($arch).tar.zst")
+        $content = replace-map-hash $content sources $"($arch)-linux" ($manifest.hashes | get $"($package)-linux-($arch).tar.zst")
       }
     }
     "codex" => {

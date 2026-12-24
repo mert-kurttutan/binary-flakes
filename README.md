@@ -7,6 +7,8 @@ Nix packages for prebuilt Linux binaries with automated release updates.
 <!-- BEGIN PACKAGE TABLE -->
 | Package | Version | Supported systems |
 | --- | --- | --- |
+| `antigravity-desktop` | `2.43.1` | `x86_64-linux`, `aarch64-linux` |
+| `chatgpt` | `26.1218.51550` | `x86_64-linux`, `aarch64-linux` |
 | `antigravity-cli` | `1.6.3` | `x86_64-linux`, `aarch64-linux` |
 | `codex` | `0.180.0` | `x86_64-linux` |
 | `obsidian` | `1.16.2` | `x86_64-linux`, `aarch64-linux` |
@@ -68,3 +70,22 @@ nu scripts/update.nu --package antigravity-cli --version 1.6.3
 Both architecture manifests must match the requested version when repacking;
 historical versions cannot be downloaded through the latest-release manifests.
 The package pins the SHA-256 hashes of the resulting `.tar.zst` assets.
+
+## Desktop apps
+
+`chatgpt` and `antigravity-desktop` package the official Linux desktop apps for
+x86_64 and ARM64. ChatGPT's Debian payload is verified against the SHA-256 in
+OpenAI's package index. Antigravity uses Google's standalone App archive.
+Both are repacked as `.tar.zst` assets in this repository's package releases.
+
+```sh
+nix run .#chatgpt
+nix run .#antigravity-desktop
+nu scripts/check-updates.nu --package chatgpt
+nu scripts/check-updates.nu --package antigravity-desktop
+```
+
+Use `repack-release.nu PACKAGE --version VERSION` followed by
+`update.nu --package PACKAGE --version VERSION` as above. Both architectures
+must match the requested version in the current upstream metadata; historical
+versions are not resolved by these desktop update scripts.
