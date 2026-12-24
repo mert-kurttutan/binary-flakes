@@ -6,10 +6,10 @@ let
   version = "2.43.1";
   sources = {
     x86_64-linux = {
-      hash = "sha256-YP/Qq90HRaHJtFkjFb0i01d3UP3cw3WsQzjBX+USs4s=";
+      hash = "sha256-kPjLSR5N4mQ5IYmJoujlvuyU692Q5L2vY8EkmKin3Ks=";
     };
     aarch64-linux = {
-      hash = "sha256-MuYVvrYl19UsgJRl9Pw7/DNEYB8pivbVG1e47ckVf8g=";
+      hash = "sha256-fp7dw4h2SZQKKcj1zkNKnrtyo5PHeMwZMJT+DVLJL/Y=";
     };
   };
   source = sources.${stdenv.hostPlatform.system};
