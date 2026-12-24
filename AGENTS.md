@@ -43,8 +43,9 @@ ChatGPT uses OpenAI's Debian index and verifies the published SHA-256 checksum;
 Antigravity Desktop uses the standalone App archives linked by Google's download
 page. The desktop package is separate from Antigravity CLI and Antigravity IDE.
 
-`zcode` tracks the official desktop distribution version while exposing only its
-bundled CLI. Repack the official `.deb` files for both architectures and preserve
-the full CLI resources, provider configuration, and copyright notices together.
-Use `zcode --version`, `zcode --help`, and `zcode doctor --json` for smoke checks;
-these do not authenticate or make a model request.
+`zcode` is built from the pinned source in `scripts/zcode/source.json`, including
+its TUI and native dependencies, and published as `.tar.zst` release assets.
+Do not repack the desktop `.deb` as an interactive CLI: it omits `@zcode/tui`.
+Bump the source-release version when changing its pin or assembly. Preserve
+upstream license notices. Verify startup with `scripts/tests/zcode-tui.py` in
+addition to `--version`, `--help`, and `doctor --json`.

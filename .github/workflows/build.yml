@@ -62,3 +62,4 @@ jobs:
           "$native/bin/zcode" --version
           "$native/bin/zcode" --help
           "$native/bin/zcode" doctor --json
+          nix shell nixpkgs#python3 -c python scripts/tests/zcode-tui.py "$native/bin/zcode"

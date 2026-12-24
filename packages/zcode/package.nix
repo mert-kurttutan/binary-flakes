@@ -1,13 +1,13 @@
-{ lib, stdenv, fetchurl, autoPatchelfHook, makeWrapper, nodejs_24, zstd }:
+{ lib, stdenv, fetchurl, autoPatchelfHook, makeWrapper, nodejs_24, bash, git, ripgrep, zstd }:
 let
-  # Official distribution version; the embedded CLI reports its own version.
-  version = "4.2.1";
+  # Source release; built once in CI, consumed as a prebuilt tar.zst.
+  version = "0.18.4-source.1";
   sources = {
     x86_64-linux = {
-      hash = "sha256-isVQeV26dCtErFVzR3k1HxzcTbEAg9UObUADIGnT6mg=";
+      hash = "sha256-CrJQjDn9bYIjnRs/cWniXvKr1FatOxlpp5BbsCFCmj0=";
     };
     aarch64-linux = {
-      hash = "sha256-sFl/5glcQYXh1ojKNXgKNdfaDQR42jUss9bQ3JKYbmA=";
+      hash = "sha256-HkChCGaBBnZ95D/J97ZA2Gelf2yKuyuQjSjSWvceyoY=";
     };
   };
   source = sources.${stdenv.hostPlatform.system};
@@ -25,17 +25,19 @@ in stdenv.mkDerivation {
     runHook preInstall
     mkdir -p $out/lib/zcode $out/bin
     tar --zstd -xf $src -C $out/lib/zcode
-    resources=$out/lib/zcode/opt/ZCode/resources
-    test -f "$resources/glm/zcode.cjs"
-    test -f "$resources/config/provider/zcode-builtin.json"
+    resources=$out/lib/zcode/agent
+    test -f "$resources/zcode.cjs"
+    test -f "$resources/node_modules/@zcode/tui/dist/index.js"
+    test -f "$resources/provider/zcode-builtin.json"
     makeWrapper ${nodejs_24}/bin/node $out/bin/zcode \
-      --add-flags "$resources/glm/zcode.cjs" \
-      --set ZCODE_BUILTIN_PROVIDER_CONFIG_FILE "$resources/config/provider/zcode-builtin.json" \
-      --prefix PATH : ${lib.makeBinPath [ nodejs_24 ]}
+      --add-flags "$resources/zcode.cjs" \
+      --set ZCODE_BUILTIN_PROVIDER_CONFIG_FILE "$resources/provider/zcode-builtin.json" \
+      --set ZCODE_RG_BINARY ${ripgrep}/bin/rg \
+      --prefix PATH : ${lib.makeBinPath [ nodejs_24 bash git ripgrep ]}
     runHook postInstall
   '';
   meta = with lib; {
-    description = "Z.ai terminal coding agent from the official ZCode distribution";
+    description = "Z.ai terminal coding agent built from pinned ZCode sources";
     homepage = "https://github.com/zai-org/ZCode";
     license = licenses.asl20;
     platforms = builtins.attrNames sources;
