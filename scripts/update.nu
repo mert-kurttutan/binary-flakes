@@ -36,6 +36,11 @@ def main [
     "codex" => {
       $content = replace-binding-hash $content src ($manifest.hashes | get $"codex-package-($CODEX_PLATFORM).tar.zst")
     }
+    "kimi-code" => {
+      for arch in [x86_64 aarch64] {
+        $content = replace-map-hash $content sources $"($arch)-linux" ($manifest.hashes | get $"kimi-code-linux-($arch).zst")
+      }
+    }
     "proton-pass-cli" => {
       for item in (binary-sources $package $target) {
         $content = replace-map-hash $content sources $"($item.arch)-linux" ($manifest.hashes | get $item.asset)

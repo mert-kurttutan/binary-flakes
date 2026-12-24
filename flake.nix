@@ -14,6 +14,7 @@
         chatgpt = final.callPackage ./packages/chatgpt/package.nix { };
         antigravity-desktop = final.callPackage ./packages/antigravity-desktop/package.nix { };
         zcode = final.callPackage ./packages/zcode/package.nix { };
+        kimi-code = final.callPackage ./packages/kimi-code/package.nix { };
         obsidian = final.callPackage ./packages/obsidian/package.nix { };
         zed = final.callPackage ./packages/zed/package.nix { };
         proton-pass-cli = final.callPackage ./packages/proton-pass-cli/package.nix { };
@@ -36,6 +37,7 @@
           chatgpt = pkgs.chatgpt;
           antigravity-desktop = pkgs.antigravity-desktop;
           zcode = pkgs.zcode;
+          kimi-code = pkgs.kimi-code;
           obsidian = pkgs.obsidian;
           zed = pkgs.zed;
           proton-pass-cli = pkgs.proton-pass-cli;
@@ -53,6 +55,7 @@
           chatgpt = { type = "app"; program = "${pkgs.chatgpt}/bin/chatgpt"; };
           antigravity-desktop = { type = "app"; program = "${pkgs.antigravity-desktop}/bin/antigravity-desktop"; };
           zcode = { type = "app"; program = "${pkgs.zcode}/bin/zcode"; };
+          kimi-code = { type = "app"; program = "${pkgs.kimi-code}/bin/kimi"; };
           obsidian = { type = "app"; program = "${pkgs.obsidian}/bin/obsidian"; };
           zed = { type = "app"; program = "${pkgs.zed}/bin/zed"; };
           proton-pass-cli = { type = "app"; program = "${pkgs.proton-pass-cli}/bin/pass-cli"; };

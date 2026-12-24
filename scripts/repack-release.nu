@@ -1,7 +1,7 @@
 #!/usr/bin/env nu
 
 use lib/common.nu [require-command]
-use lib/packages.nu [package-config tar-sources binary-sources deb-sources]
+use lib/packages.nu [package-config tar-sources binary-sources deb-sources kimi-sources]
 
 const CODEX_PLATFORM = "x86_64-unknown-linux-musl"
 
@@ -51,6 +51,16 @@ def main [
         for arch in [x86_64 aarch64] {
           let asset = $"zcode-linux-($arch).tar.zst"
           $hashes = ($hashes | upsert $asset (^nix hash file $"($output)/($asset)" | str trim))
+        }
+      }
+      "kimi-code" => {
+        for item in (kimi-sources $version) {
+          let destination = $"($output)/($item.asset)"
+          download $item.url $destination
+          let actual = (^nix hash file --type sha256 --base16 $destination | str trim)
+          if $actual != $item.sha256 { error make $"Kimi checksum mismatch: ($item.asset)" }
+          ^zstd --test $destination | ignore
+          $hashes = ($hashes | upsert $item.asset (^nix hash file $destination | str trim))
         }
       }
       "codex" => {

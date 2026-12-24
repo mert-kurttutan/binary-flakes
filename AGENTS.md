@@ -49,3 +49,8 @@ Do not repack the desktop `.deb` as an interactive CLI: it omits `@zcode/tui`.
 Bump the source-release version when changing its pin or assembly. Preserve
 upstream license notices. Verify startup with `scripts/tests/zcode-tui.py` in
 addition to `--version`, `--help`, and `doctor --json`.
+
+`kimi-code` mirrors official standalone `.zst` binaries without recompressing.
+Verify both architecture checksums against the versioned upstream manifest.
+Use the stable CLI version endpoint; GitHub's latest release can be a desktop
+release. Smoke-test `kimi --version`, `kimi --help`, and `scripts/tests/kimi-tui.py`.

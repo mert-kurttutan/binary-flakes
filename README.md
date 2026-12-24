@@ -7,6 +7,7 @@ Nix packages for prebuilt Linux binaries with automated release updates.
 <!-- BEGIN PACKAGE TABLE -->
 | Package | Version | Supported systems |
 | --- | --- | --- |
+| `kimi-code` | `2.11.0` | `x86_64-linux`, `aarch64-linux` |
 | `zcode` | `0.18.4-source.1` | `x86_64-linux`, `aarch64-linux` |
 | `antigravity-desktop` | `2.43.1` | `x86_64-linux`, `aarch64-linux` |
 | `chatgpt` | `26.1218.51550` | `x86_64-linux`, `aarch64-linux` |
@@ -126,3 +127,32 @@ Building release assets requires Node.js 24.14.0, Corepack/pnpm 10.33.2, Git,
 GNU tar, zstd, and Nix. `scripts/build-zcode.sh OUTPUT SOURCE_CHECKOUT` can reuse
 a checkout and its installed dependencies at the pinned revision. A real PTY startup check
 (`scripts/tests/zcode-tui.py`) must pass before publishing and on both CI runners.
+
+## Kimi Code CLI
+
+`kimi-code` provides the `kimi` command from Moonshot's official standalone Linux
+binaries. No Node.js or Python runtime is required. Upstream `.zst` files are
+verified against the versioned release manifest and mirrored byte-for-byte to
+this repository's `kimi-code-vVERSION` releases for x86_64 and ARM64.
+
+```sh
+nix run .#kimi-code -- --version
+nix run .#kimi-code
+```
+
+Use `/login` in the terminal interface to sign in to Kimi Code or configure a
+Moonshot API key. Cloud inference requires your own account/credits. Automatic
+updates are disabled so Nix controls the installed executable.
+
+The updater reads the official CLI version endpoint, avoiding desktop and canary
+releases in the shared upstream repository:
+
+```sh
+nu scripts/check-updates.nu --package kimi-code
+nu scripts/repack-release.nu kimi-code --version 2.11.0
+nu scripts/update.nu --package kimi-code --version 2.11.0
+```
+
+`scripts/tests/kimi-tui.py` checks interactive startup in an isolated PTY without
+using your saved credentials. Authentication and model requests are not part of
+that smoke check.

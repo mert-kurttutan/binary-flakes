@@ -3,6 +3,7 @@
 use lib/common.nu [current-version ensure-repository-root]
 
 const PACKAGES = [
+  {name: "kimi-code", file: "packages/kimi-code/package.nix", systems: "`x86_64-linux`, `aarch64-linux`"}
   {name: "zcode", file: "packages/zcode/package.nix", systems: "`x86_64-linux`, `aarch64-linux`"}
   {name: "antigravity-desktop", file: "packages/antigravity-desktop/package.nix", systems: "`x86_64-linux`, `aarch64-linux`"}
   {name: "chatgpt", file: "packages/chatgpt/package.nix", systems: "`x86_64-linux`, `aarch64-linux`"}
