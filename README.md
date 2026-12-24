@@ -9,7 +9,7 @@ Nix packages for prebuilt Linux binaries with automated release updates.
 | --- | --- | --- |
 | `antigravity-desktop` | `2.43.1` | `x86_64-linux`, `aarch64-linux` |
 | `chatgpt` | `26.1218.51550` | `x86_64-linux`, `aarch64-linux` |
-| `antigravity-cli` | `1.6.3` | `x86_64-linux`, `aarch64-linux` |
+| `antigravity-cli` | `1.6.4` | `x86_64-linux`, `aarch64-linux` |
 | `codex` | `0.180.0` | `x86_64-linux` |
 | `obsidian` | `1.16.2` | `x86_64-linux`, `aarch64-linux` |
 | `zed` | `1.33.0` | `x86_64-linux`, `aarch64-linux` |
