@@ -3,6 +3,7 @@
 use lib/common.nu [current-version ensure-repository-root]
 
 const PACKAGES = [
+  {name: "pi-agent", file: "packages/pi-agent/package.nix", systems: "`x86_64-linux`, `aarch64-linux`"}
   {name: "kimi-code", file: "packages/kimi-code/package.nix", systems: "`x86_64-linux`, `aarch64-linux`"}
   {name: "zcode", file: "packages/zcode/package.nix", systems: "`x86_64-linux`, `aarch64-linux`"}
   {name: "antigravity-desktop", file: "packages/antigravity-desktop/package.nix", systems: "`x86_64-linux`, `aarch64-linux`"}

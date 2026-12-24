@@ -3,6 +3,7 @@ use common.nu [require-command]
 
 export def package-config [package: string] {
   let config = {
+    pi-agent: {file: "packages/pi-agent/package.nix", repository: "earendil-works/pi", prefix: "v"}
     kimi-code: {file: "packages/kimi-code/package.nix", repository: "MoonshotAI/kimi-code", prefix: "@moonshot-ai/kimi-code@"}
     zcode: {file: "packages/zcode/package.nix", repository: "", prefix: ""}
     chatgpt: {file: "packages/chatgpt/package.nix", repository: "", prefix: ""}
@@ -67,6 +68,18 @@ export def antigravity-manifest [platform: string] {
 export def tar-sources [package: string, version: string] {
   let _input = $in
   match $package {
+    "pi-agent" => {
+      if not ($version =~ '^\d+\.\d+\.\d+$') { error make "Invalid stable Pi version" }
+      let base = $"https://github.com/earendil-works/pi/releases/download/v($version)"
+      let response = http get --raw $"($base)/SHA256SUMS"
+      let checksums = if (($response | describe) == "binary") { $response | decode utf-8 } else { $response }
+      [{arch: "x86_64", upstream: "x64"} {arch: "aarch64", upstream: "arm64"}] | each {|platform|
+        let source = $"pi-linux-($platform.upstream).tar.gz"
+        let entries = ($checksums | lines | parse --regex '^(?<hash>[0-9a-f]{64})\s+\*?(?<file>\S+)$' | where file == $source)
+        if ($entries | length) != 1 { error make $"Missing or duplicate Pi checksum: ($source)" }
+        {arch: $platform.arch, source: $source, asset: $"pi-agent-linux-($platform.arch).tar.zst", url: $"($base)/($source)", sha256: ($entries | first | get hash)}
+      }
+    }
     "antigravity-cli" => {
       [
         {arch: "x86_64", upstream: "linux_amd64"}

@@ -10,6 +10,7 @@
     let
       supportedSystems = [ "x86_64-linux" "aarch64-linux" ];
       overlay = final: prev: {
+        pi-agent = final.callPackage ./packages/pi-agent/package.nix { };
         antigravity-cli = final.callPackage ./packages/antigravity-cli/package.nix { };
         chatgpt = final.callPackage ./packages/chatgpt/package.nix { };
         antigravity-desktop = final.callPackage ./packages/antigravity-desktop/package.nix { };
@@ -32,6 +33,7 @@
         };
       in {
         packages = {
+          pi-agent = pkgs.pi-agent;
           antigravity-cli = pkgs.antigravity-cli;
           default = if system == "x86_64-linux" then pkgs.codex else pkgs.obsidian;
           chatgpt = pkgs.chatgpt;
@@ -47,6 +49,7 @@
         };
 
         apps = {
+          pi-agent = { type = "app"; program = "${pkgs.pi-agent}/bin/pi"; };
           antigravity-cli = { type = "app"; program = "${pkgs.antigravity-cli}/bin/agy"; };
           default = if system == "x86_64-linux" then
             { type = "app"; program = "${pkgs.codex}/bin/codex"; }
