@@ -3,6 +3,7 @@ use common.nu [require-command]
 
 export def package-config [package: string] {
   let config = {
+    zcode: {file: "packages/zcode/package.nix", repository: "", prefix: ""}
     chatgpt: {file: "packages/chatgpt/package.nix", repository: "", prefix: ""}
     antigravity-desktop: {file: "packages/antigravity-desktop/package.nix", repository: "", prefix: ""}
     antigravity-cli: {file: "packages/antigravity-cli/package.nix", repository: "", prefix: ""}
@@ -20,6 +21,7 @@ export def target-version [package: string, override: string = ""] {
   if $override != "" { return $override }
   let config = package-config $package
   match $package {
+    "zcode" => { (zcode-release).version }
     "chatgpt" => { (chatgpt-release amd64).version }
     "antigravity-desktop" => { (desktop-antigravity-release x64).version }
     "antigravity-cli" => { (antigravity-manifest linux_amd64).version }
@@ -140,6 +142,11 @@ export def binary-sources [package: string, version: string] {
 export def deb-sources [package: string, version: string] {
   let _input = $in
   match $package {
+    "zcode" => {
+      [{arch: "x86_64", upstream: "x64"} {arch: "aarch64", upstream: "arm64"}] | each {|platform|
+        {arch: $platform.arch, source: $"zcode-($platform.arch).deb", asset: $"zcode-linux-($platform.arch).tar.zst", url: $"https://cdn-zcode.z.ai/zcode/electron/releases/($version)/linux-($platform.upstream)/ZCode-($version)-linux-($platform.upstream).deb"}
+      }
+    }
     "chatgpt" => {
       [{arch: "x86_64", upstream: "amd64"} {arch: "aarch64", upstream: "arm64"}] | each {|platform|
         let release = chatgpt-release $platform.upstream
@@ -182,4 +189,11 @@ export def desktop-antigravity-release [arch: string] {
   let release = ($page | parse --regex $pattern | first)
   let url = ($page | parse --regex ('(?<url>' + $pattern + ')') | first | get url)
   {version: $release.version, url: $url}
+}
+
+# The bundle version tracks the official desktop distribution, not the nested CLI.
+export def zcode-release [] {
+  let page = http get --raw "https://zcode.z.ai/en/docs/install"
+  let pattern = 'https://cdn-zcode\.z\.ai/zcode/electron/releases/(?<version>[0-9]+\.[0-9]+\.[0-9]+)/linux-x64/ZCode-[0-9.]+-linux-x64\.deb'
+  $page | parse --regex $pattern | first
 }

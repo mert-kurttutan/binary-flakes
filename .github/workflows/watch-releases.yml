@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [chatgpt, antigravity-desktop, codex, obsidian, zed, proton-pass-cli, proton-pass, antigravity-cli]
+        package: [zcode, chatgpt, antigravity-desktop, codex, obsidian, zed, proton-pass-cli, proton-pass, antigravity-cli]
     concurrency:
       group: release-${{ matrix.package }}
       cancel-in-progress: false
@@ -52,6 +52,7 @@ jobs:
           set -euo pipefail
           nu scripts/repack-release.nu "$PACKAGE" --version "$VERSION"
           nu scripts/update.nu --package "$PACKAGE" --version "$VERSION"
+          nix-instantiate --parse packages/zcode/package.nix >/dev/null
           nix-instantiate --parse packages/chatgpt/package.nix >/dev/null
           nix-instantiate --parse packages/antigravity-desktop/package.nix >/dev/null
           nix-instantiate --parse packages/codex/package.nix >/dev/null
@@ -87,7 +88,7 @@ jobs:
             fi
           }
 
-          if [ "$PACKAGE" = chatgpt ] || [ "$PACKAGE" = antigravity-desktop ]; then
+          if [ "$PACKAGE" = zcode ] || [ "$PACKAGE" = chatgpt ] || [ "$PACKAGE" = antigravity-desktop ]; then
             upload_if_missing ".release-assets/$PACKAGE-linux-x86_64.tar.zst"
             upload_if_missing ".release-assets/$PACKAGE-linux-aarch64.tar.zst"
           elif [ "$PACKAGE" = codex ]; then
@@ -114,7 +115,7 @@ jobs:
         run: |
           set -euo pipefail
           nix flake check
-          if [ "$PACKAGE" = chatgpt ] || [ "$PACKAGE" = antigravity-desktop ]; then
+          if [ "$PACKAGE" = zcode ] || [ "$PACKAGE" = chatgpt ] || [ "$PACKAGE" = antigravity-desktop ]; then
             nix build ".#$PACKAGE" --no-link
           elif [ "$PACKAGE" = codex ]; then
             nix build .#codex --no-link

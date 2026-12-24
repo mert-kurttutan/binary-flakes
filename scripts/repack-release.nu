@@ -29,6 +29,20 @@ def repack-deb [source: string, destination: string, work: string] {
   ^tar --zstd -tf $destination | ignore
 }
 
+def repack-zcode [source: string, destination: string, work: string] {
+  let archive = $"($work)/archive"
+  let payload = $"($work)/payload"
+  mkdir $archive $payload
+  cd $archive
+  ^ar x $source
+  let data = (glob $"($archive)/data.tar.*" | first)
+  # Preserve the full CLI resources and provider configuration together.
+  ^tar --same-permissions -xf $data -C $payload ./opt/ZCode/resources/glm ./opt/ZCode/resources/config ./usr/share/doc
+  ^chmod 755 $payload
+  ^tar --format=gnu -cf - -C $payload --sort=name --owner=0 --group=0 --numeric-owner --mtime="UTC 1970-01-01" . | ^zstd -19 --threads=1 --force -o $destination
+  ^tar --zstd -tf $destination | ignore
+}
+
 def main [
   package: string
   --version: string
@@ -59,14 +73,18 @@ def main [
           $hashes = ($hashes | upsert $item.asset (^nix hash file $"($output)/($item.asset)" | str trim))
         }
       }
-      "proton-pass" | "chatgpt" => {
+      "proton-pass" | "chatgpt" | "zcode" => {
         for item in (deb-sources $package $version) {
           let raw = $"($work)/($item.source)"
           download $item.url $raw
           if ($item | get -o sha256) != null {
             if (^nix hash file --type sha256 --base16 $raw | str trim) != $item.sha256 { error make "Upstream SHA-256 mismatch" }
           }
-          repack-deb $raw $"($output)/($item.asset)" $"($work)/($item.arch)"
+          if $package == "zcode" {
+            repack-zcode $raw $"($output)/($item.asset)" $"($work)/($item.arch)"
+          } else {
+            repack-deb $raw $"($output)/($item.asset)" $"($work)/($item.arch)"
+          }
           $hashes = ($hashes | upsert $item.asset (^nix hash file $"($output)/($item.asset)" | str trim))
         }
       }
