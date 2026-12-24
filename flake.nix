@@ -11,6 +11,8 @@
       supportedSystems = [ "x86_64-linux" "aarch64-linux" ];
       overlay = final: prev: {
         antigravity-cli = final.callPackage ./packages/antigravity-cli/package.nix { };
+        chatgpt = final.callPackage ./packages/chatgpt/package.nix { };
+        antigravity-desktop = final.callPackage ./packages/antigravity-desktop/package.nix { };
         obsidian = final.callPackage ./packages/obsidian/package.nix { };
         zed = final.callPackage ./packages/zed/package.nix { };
         proton-pass-cli = final.callPackage ./packages/proton-pass-cli/package.nix { };
@@ -30,6 +32,8 @@
         packages = {
           antigravity-cli = pkgs.antigravity-cli;
           default = if system == "x86_64-linux" then pkgs.codex else pkgs.obsidian;
+          chatgpt = pkgs.chatgpt;
+          antigravity-desktop = pkgs.antigravity-desktop;
           obsidian = pkgs.obsidian;
           zed = pkgs.zed;
           proton-pass-cli = pkgs.proton-pass-cli;
@@ -44,6 +48,8 @@
             { type = "app"; program = "${pkgs.codex}/bin/codex"; }
           else
             { type = "app"; program = "${pkgs.obsidian}/bin/obsidian"; };
+          chatgpt = { type = "app"; program = "${pkgs.chatgpt}/bin/chatgpt"; };
+          antigravity-desktop = { type = "app"; program = "${pkgs.antigravity-desktop}/bin/antigravity-desktop"; };
           obsidian = { type = "app"; program = "${pkgs.obsidian}/bin/obsidian"; };
           zed = { type = "app"; program = "${pkgs.zed}/bin/zed"; };
           proton-pass-cli = { type = "app"; program = "${pkgs.proton-pass-cli}/bin/pass-cli"; };

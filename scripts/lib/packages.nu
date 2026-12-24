@@ -3,6 +3,8 @@ use common.nu [require-command]
 
 export def package-config [package: string] {
   let config = {
+    chatgpt: {file: "packages/chatgpt/package.nix", repository: "", prefix: ""}
+    antigravity-desktop: {file: "packages/antigravity-desktop/package.nix", repository: "", prefix: ""}
     antigravity-cli: {file: "packages/antigravity-cli/package.nix", repository: "", prefix: ""}
     codex: {file: "packages/codex/package.nix", repository: "openai/codex", prefix: "rust-v"}
     obsidian: {file: "packages/obsidian/package.nix", repository: "obsidianmd/obsidian-releases", prefix: "v"}
@@ -18,6 +20,8 @@ export def target-version [package: string, override: string = ""] {
   if $override != "" { return $override }
   let config = package-config $package
   match $package {
+    "chatgpt" => { (chatgpt-release amd64).version }
+    "antigravity-desktop" => { (desktop-antigravity-release x64).version }
     "antigravity-cli" => { (antigravity-manifest linux_amd64).version }
     "obsidian" => {
       latest-manifest-version "https://raw.githubusercontent.com/obsidianmd/obsidian-releases/master/desktop-releases.json" latestVersion
@@ -69,6 +73,13 @@ export def tar-sources [package: string, version: string] {
           url: $release.url
           sha512: $release.sha512
         }
+      }
+    }
+    "antigravity-desktop" => {
+      [{arch: "x86_64", upstream: "x64"} {arch: "aarch64", upstream: "arm"}] | each {|platform|
+        let release = desktop-antigravity-release $platform.upstream
+        if $release.version != $version { error make "Requested Antigravity desktop version is no longer on the download page" }
+        {arch: $platform.arch, source: $"antigravity-($platform.arch).tar.gz", asset: $"antigravity-desktop-linux-($platform.arch).tar.zst", url: $release.url}
       }
     }
     "zed" => {
@@ -129,6 +140,13 @@ export def binary-sources [package: string, version: string] {
 export def deb-sources [package: string, version: string] {
   let _input = $in
   match $package {
+    "chatgpt" => {
+      [{arch: "x86_64", upstream: "amd64"} {arch: "aarch64", upstream: "arm64"}] | each {|platform|
+        let release = chatgpt-release $platform.upstream
+        if $release.version != $version { error make "Requested ChatGPT version does not match the repository" }
+        {arch: $platform.arch, source: $"chatgpt-($platform.arch).deb", asset: $"chatgpt-linux-($platform.arch).tar.zst", url: $release.url, sha256: $release.sha256}
+      }
+    }
     "proton-pass" => {
       mut sources = []
       let entry = {
@@ -144,4 +162,24 @@ export def deb-sources [package: string, version: string] {
       error make $"No deb sources configured for ($package)"
     }
   }
+}
+
+# Resolve immutable URLs from the official repositories rather than latest aliases.
+export def chatgpt-release [arch: string] {
+  let base = "https://persistent.oaistatic.com/codex-app-prod/linux/deb"
+  let text = http get --raw $"($base)/dists/stable/main/binary-($arch)/Packages"
+  let entry = ($text | split row "\n\n" | where {|entry| $entry | str starts-with "Package: chatgpt\n" } | first)
+  let version = ($entry | parse --regex '(?m)^Version: (?<value>[^\r\n]+)' | first | get value)
+  let file = ($entry | parse --regex '(?m)^Filename: (?<value>[^\r\n]+)' | first | get value)
+  let hash = ($entry | parse --regex '(?m)^SHA256: (?<value>[0-9a-f]{64})' | first | get value)
+  if not ($file | str starts-with "pool/main/c/chatgpt/") or ($file | str contains "..") { error make "Unexpected ChatGPT package path" }
+  {version: $version, url: $"($base)/($file)", sha256: $hash}
+}
+
+export def desktop-antigravity-release [arch: string] {
+  let page = http get --raw "https://antigravity.google/download"
+  let pattern = ('https://storage\.googleapis\.com/antigravity-public/antigravity-hub/(?<version>[0-9]+\.[0-9]+\.[0-9]+)-[0-9]+/linux-' + $arch + '/Antigravity\.tar\.gz')
+  let release = ($page | parse --regex $pattern | first)
+  let url = ($page | parse --regex ('(?<url>' + $pattern + ')') | first | get url)
+  {version: $release.version, url: $url}
 }

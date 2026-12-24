@@ -59,11 +59,14 @@ def main [
           $hashes = ($hashes | upsert $item.asset (^nix hash file $"($output)/($item.asset)" | str trim))
         }
       }
-      "proton-pass" => {
+      "proton-pass" | "chatgpt" => {
         for item in (deb-sources $package $version) {
           let raw = $"($work)/($item.source)"
           download $item.url $raw
-          repack-deb $raw $"($output)/($item.asset)" $work
+          if ($item | get -o sha256) != null {
+            if (^nix hash file --type sha256 --base16 $raw | str trim) != $item.sha256 { error make "Upstream SHA-256 mismatch" }
+          }
+          repack-deb $raw $"($output)/($item.asset)" $"($work)/($item.arch)"
           $hashes = ($hashes | upsert $item.asset (^nix hash file $"($output)/($item.asset)" | str trim))
         }
       }

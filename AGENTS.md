@@ -36,3 +36,9 @@ nu scripts/generate-readme.nu
 ```
 
 `scripts/update.nu` runs the generator automatically after updating a package.
+
+For `chatgpt` and `antigravity-desktop`, use the same repack-and-update workflow.
+Both architectures must match the requested version in current upstream metadata.
+ChatGPT uses OpenAI's Debian index and verifies the published SHA-256 checksum;
+Antigravity Desktop uses the standalone App archives linked by Google's download
+page. The desktop package is separate from Antigravity CLI and Antigravity IDE.
