@@ -7,6 +7,7 @@ Nix packages for prebuilt Linux binaries with automated release updates.
 <!-- BEGIN PACKAGE TABLE -->
 | Package | Version | Supported systems |
 | --- | --- | --- |
+| `pi-agent` | `1.11.0` | `x86_64-linux`, `aarch64-linux` |
 | `kimi-code` | `2.11.0` | `x86_64-linux`, `aarch64-linux` |
 | `zcode` | `0.18.4-source.1` | `x86_64-linux`, `aarch64-linux` |
 | `antigravity-desktop` | `2.43.1` | `x86_64-linux`, `aarch64-linux` |
@@ -42,6 +43,26 @@ nix run .#antigravity-cli -- --version
 The scheduled workflow checks upstream releases, updates pinned sources and
 hashes, verifies builds, and opens update pull requests. Compressed assets are
 published to `PACKAGE-vVERSION` GitHub releases.
+
+## Pi coding agent
+
+`pi-agent` provides the `pi` command on Linux x86_64 and ARM64. It repacks the
+official [Pi standalone releases](https://github.com/earendil-works/pi/releases)
+as `.tar.zst`, verifying both upstream archives against the versioned
+`SHA256SUMS` file before compression. The complete runtime payload, including
+themes, native modules, documentation, and export assets, stays with the binary.
+Version notifications are disabled; Nix controls the installed version.
+
+```sh
+nix run .#pi-agent -- --version
+nix run .#pi-agent
+nu scripts/check-updates.nu --package pi-agent
+nu scripts/repack-release.nu pi-agent --version 1.11.0
+nu scripts/update.nu --package pi-agent --version 1.11.0
+```
+
+Configure your provider credentials in Pi before making model requests. The
+offline PTY smoke test renders the interface without credentials or inference.
 
 ## Local updates
 

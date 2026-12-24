@@ -26,6 +26,13 @@ The repack command writes `.release-assets/manifest.json` with hashes of the
 produced files. It does not publish a release. The manifest must exist before
 running `update.nu`.
 
+For `pi-agent`, use the same repack-and-update workflow. Both official Linux
+archives are verified against the versioned upstream `SHA256SUMS` file before
+repacking with zstd. Preserve the full archive payload beside the executable:
+themes, export assets, and native modules are loaded at runtime. Smoke-test
+`pi --version`, `pi --help`, and `scripts/tests/pi-tui.py` offline without
+credentials before publishing.
+
 ## README package table
 
 The package table in `README.md` is generated from the versions in the package

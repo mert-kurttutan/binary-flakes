@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [kimi-code, zcode, chatgpt, antigravity-desktop, codex, obsidian, zed, proton-pass-cli, proton-pass, antigravity-cli]
+        package: [pi-agent, kimi-code, zcode, chatgpt, antigravity-desktop, codex, obsidian, zed, proton-pass-cli, proton-pass, antigravity-cli]
     concurrency:
       group: release-${{ matrix.package }}
       cancel-in-progress: false
@@ -57,6 +57,7 @@ jobs:
           set -euo pipefail
           nu scripts/repack-release.nu "$PACKAGE" --version "$VERSION"
           nu scripts/update.nu --package "$PACKAGE" --version "$VERSION"
+          nix-instantiate --parse packages/pi-agent/package.nix >/dev/null
           nix-instantiate --parse packages/kimi-code/package.nix >/dev/null
           nix-instantiate --parse packages/zcode/package.nix >/dev/null
           nix-instantiate --parse packages/chatgpt/package.nix >/dev/null
@@ -67,6 +68,14 @@ jobs:
           nix-instantiate --parse packages/proton-pass-cli/package.nix >/dev/null
           nix-instantiate --parse packages/proton-pass/package.nix >/dev/null
           nix-instantiate --parse packages/antigravity-cli/package.nix >/dev/null
+      - name: Verify Pi TUI before publishing
+        if: matrix.package == 'pi-agent' && (steps.check.outputs.update_needed == 'true' || steps.check.outputs.release_missing == 'true')
+        run: |
+          set -euo pipefail
+          native="$(nix build --impure --no-link --print-out-paths --expr 'let f = builtins.getFlake (toString ./.); in f.packages.x86_64-linux.pi-agent.overrideAttrs (_: { src = ./.release-assets/pi-agent-linux-x86_64.tar.zst; })')"
+          "$native/bin/pi" --version
+          "$native/bin/pi" --help
+          nix shell nixpkgs#python3 -c python scripts/tests/pi-tui.py "$native/bin/pi"
       - name: Verify ZCode TUI before publishing
         if: matrix.package == 'zcode' && (steps.check.outputs.update_needed == 'true' || steps.check.outputs.release_missing == 'true')
         run: |
@@ -109,7 +118,7 @@ jobs:
           if [ "$PACKAGE" = kimi-code ]; then
             upload_if_missing .release-assets/kimi-code-linux-x86_64.zst
             upload_if_missing .release-assets/kimi-code-linux-aarch64.zst
-          elif [ "$PACKAGE" = zcode ] || [ "$PACKAGE" = chatgpt ] || [ "$PACKAGE" = antigravity-desktop ]; then
+          elif [ "$PACKAGE" = pi-agent ] || [ "$PACKAGE" = zcode ] || [ "$PACKAGE" = chatgpt ] || [ "$PACKAGE" = antigravity-desktop ]; then
             upload_if_missing ".release-assets/$PACKAGE-linux-x86_64.tar.zst"
             upload_if_missing ".release-assets/$PACKAGE-linux-aarch64.tar.zst"
           elif [ "$PACKAGE" = codex ]; then
@@ -136,7 +145,12 @@ jobs:
         run: |
           set -euo pipefail
           nix flake check
-          if [ "$PACKAGE" = kimi-code ] || [ "$PACKAGE" = zcode ] || [ "$PACKAGE" = chatgpt ] || [ "$PACKAGE" = antigravity-desktop ]; then
+          if [ "$PACKAGE" = pi-agent ]; then
+            native="$(nix build .#pi-agent --no-link --print-out-paths)"
+            "$native/bin/pi" --version
+            "$native/bin/pi" --help
+            nix shell nixpkgs#python3 -c python scripts/tests/pi-tui.py "$native/bin/pi"
+          elif [ "$PACKAGE" = kimi-code ] || [ "$PACKAGE" = zcode ] || [ "$PACKAGE" = chatgpt ] || [ "$PACKAGE" = antigravity-desktop ]; then
             nix build ".#$PACKAGE" --no-link
           elif [ "$PACKAGE" = codex ]; then
             nix build .#codex --no-link

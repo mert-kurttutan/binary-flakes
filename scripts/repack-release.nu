@@ -94,6 +94,12 @@ def main [
         for item in (tar-sources $package $version) {
           let raw = $"($work)/($item.source)"
           download $item.url $raw
+          if ($item | get -o sha256) != null {
+            let actual = (^nix hash file --type sha256 --base16 $raw | str trim)
+            if $actual != $item.sha256 {
+              error make $"Upstream SHA-256 checksum mismatch for ($item.source)"
+            }
+          }
           if ($item | get -o sha512) != null {
             let actual = (^nix hash file --type sha512 --base16 $raw | str trim)
             if $actual != $item.sha512 {
