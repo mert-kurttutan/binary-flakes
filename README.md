@@ -7,7 +7,7 @@ Nix packages for prebuilt Linux binaries with automated release updates.
 <!-- BEGIN PACKAGE TABLE -->
 | Package | Version | Supported systems |
 | --- | --- | --- |
-| `pi-agent` | `1.11.0` | `x86_64-linux`, `aarch64-linux` |
+| `pi-agent` | `1.12.0` | `x86_64-linux`, `aarch64-linux` |
 | `kimi-code` | `2.11.0` | `x86_64-linux`, `aarch64-linux` |
 | `zcode` | `0.18.4-source.1` | `x86_64-linux`, `aarch64-linux` |
 | `antigravity-desktop` | `2.43.1` | `x86_64-linux`, `aarch64-linux` |
