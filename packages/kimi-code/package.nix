@@ -1,12 +1,12 @@
 { lib, stdenv, fetchurl, autoPatchelfHook, makeWrapper, zstd, bash, git, ripgrep }:
 let
-  version = "2.11.0";
+  version = "2.11.1";
   sources = {
     x86_64-linux = {
-      hash = "sha256-kJNYZ6ZoVzAMqq2CqLwcigVp3YscInpB+XiXdcSg69k=";
+      hash = "sha256-vyIf8IECnLvFIWSbl1jaJ5jtWEroQp8RUowLklhU55U=";
     };
     aarch64-linux = {
-      hash = "sha256-/Tzgw4YiQetqcPbMRDLY8i3UuaAyVs2bg8xC31Bkixo=";
+      hash = "sha256-6CaBTXYhdCIKJ8yRnGfGG/q7j8Dr2x6XYnOj3a1y3fs=";
     };
   };
   source = sources.${stdenv.hostPlatform.system};
