@@ -3,13 +3,13 @@
 , libdrm, libxkbcommon, libX11, libXcomposite, libXdamage, libXext
 , libXfixes, libXrandr, mesa, nss, pango, at-spi2-atk, libnotify, libsecret, openssl, systemd, libusb1, tpm2-tss, libglvnd, vulkan-loader, qt5, qt6 }:
 let
-  version = "26.1218.51550";
+  version = "26.1218.102019";
   sources = {
     x86_64-linux = {
-      hash = "sha256-dcJjaDcC2sMW9C7WXpdJd138q1NoyFZjknQ+lnqKdG0=";
+      hash = "sha256-kkvCmPl5Ocw9A/MAE+/+IIltGtcYhsDKlTiDgEy2TDw=";
     };
     aarch64-linux = {
-      hash = "sha256-3Ay2FOLUCpPrVrZ7mXrXJK95yFKmIyElGiqUUf30etA=";
+      hash = "sha256-E6rlWNINaoLe58TF9/z6yZ5AMgeDfhyeimQJJYnCc2M=";
     };
   };
   source = sources.${stdenv.hostPlatform.system};
