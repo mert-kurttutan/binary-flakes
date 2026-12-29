@@ -1,14 +1,14 @@
 { lib, stdenv, fetchurl, autoPatchelfHook, makeWrapper, versionCheckHook, zstd }:
 let
-  version = "1.6.4";
+  version = "1.6.5";
   sources = {
     x86_64-linux = {
       asset = "antigravity-cli-linux-x86_64.tar.zst";
-      hash = "sha256-D5Nz6jTCDSK7FKseMzpcfajdZLqsQGTzIYyoPsSPH0U=";
+      hash = "sha256-leidoZ7S9R2O3VNr/0m0Kns2DNktESozHQl4xpIPeP4=";
     };
     aarch64-linux = {
       asset = "antigravity-cli-linux-aarch64.tar.zst";
-      hash = "sha256-9+El+gfC+uNvj1AlWYIGoJcsg8VxVfv76Z87b1LUQfw=";
+      hash = "sha256-zuZ3fsZ3XVN2jKP9zkq8GNdYZQmdbNGttddfrkFamBI=";
     };
   };
   source = sources.${stdenv.hostPlatform.system} or (throw "Unsupported system: ${stdenv.hostPlatform.system}");
